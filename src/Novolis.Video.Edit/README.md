@@ -46,6 +46,6 @@ var result = new MovieExporter().Export(project, @"D:\out\movie");
 dotnet add package Novolis.Video.Edit
 ```
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) (`net10.0`).
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download) (`net11.0`).
 
 
