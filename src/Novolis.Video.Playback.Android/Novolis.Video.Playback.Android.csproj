@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0-android</TargetFramework>
-    <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
     <RootNamespace>Novolis.Video.Playback.Android</RootNamespace>
     <AssemblyName>Novolis.Video.Playback.Android</AssemblyName>
     <PackageId>Novolis.Video.Playback.Android</PackageId>
