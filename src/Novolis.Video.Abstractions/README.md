@@ -10,7 +10,7 @@ an operating-system capture API.
 ## Install
 
 ```xml
-<PackageReference Include="Novolis.Video.Abstractions" Version="2026.1.*" />
+<PackageReference Include="Novolis.Video.Abstractions" Version="2027.0.*" />
 ```
 
 ## Usage

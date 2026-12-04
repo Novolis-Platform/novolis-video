@@ -10,7 +10,7 @@ advertise the capability only after constructing and initializing the codec.
 ## Install
 
 ```xml
-<PackageReference Include="Novolis.Video.Codecs.H264" Version="2026.1.*" />
+<PackageReference Include="Novolis.Video.Codecs.H264" Version="2027.0.*" />
 ```
 
 ## Usage
