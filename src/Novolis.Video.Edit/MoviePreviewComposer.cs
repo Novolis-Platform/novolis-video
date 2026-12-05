@@ -33,30 +33,52 @@ public sealed class MoviePreviewComposer
             return SolidColorFrames.Black(project.Width, project.Height);
 
         var primary = RenderClip(project, clip, position);
+        return BlendOutgoingTransition(project, clip, position, primary);
+    }
+
+    VideoFrame BlendOutgoingTransition(
+        MovieProject project,
+        TimelineClip clip,
+        TimeSpan position,
+        VideoFrame primary)
+    {
         var next = NextClip(project, clip);
-        if (next is null
-            || clip.OutTransition == TransitionKind.None
-            || clip.OutTransitionDuration <= TimeSpan.Zero)
+        if (!ShouldBlendTransition(clip, next))
             return primary;
 
-        var transition = clip.OutTransitionDuration;
-        if (transition > clip.Duration)
-            transition = clip.Duration;
+        var transition = NormalizedTransitionDuration(clip);
         var transitionStart = clip.TimelineEnd - transition;
         if (position < transitionStart)
             return primary;
 
+        return BlendTransitionFrames(project, clip, next!, position, transitionStart, transition, primary);
+    }
+
+    static bool ShouldBlendTransition(TimelineClip clip, TimelineClip? next) =>
+        next is not null
+        && clip.OutTransition != TransitionKind.None
+        && clip.OutTransitionDuration > TimeSpan.Zero;
+
+    static TimeSpan NormalizedTransitionDuration(TimelineClip clip) =>
+        clip.OutTransitionDuration > clip.Duration ? clip.Duration : clip.OutTransitionDuration;
+
+    VideoFrame BlendTransitionFrames(
+        MovieProject project,
+        TimelineClip clip,
+        TimelineClip next,
+        TimeSpan position,
+        TimeSpan transitionStart,
+        TimeSpan transition,
+        VideoFrame primary)
+    {
         var amount = (position - transitionStart).TotalSeconds / transition.TotalSeconds;
         var incomingTime = next.TimelineStart + (position - transitionStart);
         if (incomingTime >= next.TimelineEnd)
             incomingTime = next.TimelineEnd - TimeSpan.FromTicks(1);
         var incoming = RenderClip(project, next, incomingTime);
-
-        return clip.OutTransition switch
-        {
-            TransitionKind.Wipe => FrameBlender.Wipe(primary, incoming, amount),
-            _ => FrameBlender.Fade(primary, incoming, amount),
-        };
+        return clip.OutTransition == TransitionKind.Wipe
+            ? FrameBlender.Wipe(primary, incoming, amount)
+            : FrameBlender.Fade(primary, incoming, amount);
     }
 
     VideoFrame RenderClip(MovieProject project, TimelineClip clip, TimeSpan position)
