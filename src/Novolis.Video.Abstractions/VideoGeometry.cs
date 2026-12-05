@@ -21,36 +21,54 @@ public static class VideoGeometry
             return default;
         }
 
-        var scale = Math.Min(
-            surfaceWidth / videoWidth,
-            surfaceHeight / videoHeight);
+        var scale = Math.Min(surfaceWidth / videoWidth, surfaceHeight / videoHeight);
         var clampedZoom = Math.Clamp(zoom, 1, 4);
         var baseWidth = videoWidth * scale;
         var baseHeight = videoHeight * scale;
-        var renderedWidth = baseWidth * clampedZoom;
-        var renderedHeight = baseHeight * clampedZoom;
-        var maxPanX = Math.Max(0, (renderedWidth - surfaceWidth) / 2);
-        var maxPanY = Math.Max(0, (renderedHeight - surfaceHeight) / 2);
-        var clampedPanX = Math.Clamp(panX, -maxPanX, maxPanX);
-        var clampedPanY = Math.Clamp(panY, -maxPanY, maxPanY);
-        var centerX = surfaceWidth / 2;
-        var centerY = surfaceHeight / 2;
-        var originX = centerX
-            + ((surfaceWidth - baseWidth) / 2 - centerX) * clampedZoom
-            + clampedPanX;
-        var originY = centerY
-            + ((surfaceHeight - baseHeight) / 2 - centerY) * clampedZoom
-            + clampedPanY;
-
-        return new VideoFit(
-            scale,
+        var (renderedWidth, renderedHeight, clampedPanX, clampedPanY) =
+            ComputeRenderedAndPan(surfaceWidth, surfaceHeight, baseWidth, baseHeight, clampedZoom, panX, panY);
+        var (originX, originY) = ComputeOrigin(
+            surfaceWidth,
+            surfaceHeight,
+            baseWidth,
+            baseHeight,
             clampedZoom,
-            originX,
-            originY,
-            renderedWidth,
-            renderedHeight,
             clampedPanX,
             clampedPanY);
+
+        return new VideoFit(scale, clampedZoom, originX, originY, renderedWidth, renderedHeight, clampedPanX, clampedPanY);
+    }
+
+    private static (double RenderedWidth, double RenderedHeight, double PanX, double PanY) ComputeRenderedAndPan(
+        double surfaceWidth,
+        double surfaceHeight,
+        double baseWidth,
+        double baseHeight,
+        double zoom,
+        double panX,
+        double panY)
+    {
+        var renderedWidth = baseWidth * zoom;
+        var renderedHeight = baseHeight * zoom;
+        var maxPanX = Math.Max(0, (renderedWidth - surfaceWidth) / 2);
+        var maxPanY = Math.Max(0, (renderedHeight - surfaceHeight) / 2);
+        return (renderedWidth, renderedHeight, Math.Clamp(panX, -maxPanX, maxPanX), Math.Clamp(panY, -maxPanY, maxPanY));
+    }
+
+    private static (double OriginX, double OriginY) ComputeOrigin(
+        double surfaceWidth,
+        double surfaceHeight,
+        double baseWidth,
+        double baseHeight,
+        double zoom,
+        double panX,
+        double panY)
+    {
+        var centerX = surfaceWidth / 2;
+        var centerY = surfaceHeight / 2;
+        var originX = centerX + ((surfaceWidth - baseWidth) / 2 - centerX) * zoom + panX;
+        var originY = centerY + ((surfaceHeight - baseHeight) / 2 - centerY) * zoom + panY;
+        return (originX, originY);
     }
 
     /// <summary>
